@@ -1102,18 +1102,37 @@ function toggleMenu() {
   document.getElementById('nav').classList.toggle('open');
 }
 
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach((e, i) => {
-    if (e.isIntersecting) {
-      setTimeout(() => e.target.classList.add('visible'), i * 100);
+// Header shadow no scroll
+window.addEventListener('scroll', () => {
+  document.getElementById('header').classList.toggle('scrolled', window.scrollY > 40);
+});
+
+// ── Reveal bidirecional: anima ao entrar E ao sair ──
+const revealObs = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    } else {
+      entry.target.classList.remove('visible');
     }
   });
 }, { threshold: 0.1 });
 
-document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
 
+// ── Scroll suave com offset do header fixo ──
 document.querySelectorAll('a[href^="#"]').forEach(a => {
-  a.addEventListener('click', () => {
+  a.addEventListener('click', (e) => {
+    const href = a.getAttribute('href');
+    if (!href || href === '#') return;
+    const target = document.querySelector(href);
+    if (!target) return;
+    e.preventDefault();
+
+    const headerH = document.getElementById('header').offsetHeight;
+    const top = target.getBoundingClientRect().top + window.scrollY - headerH;
+
+    window.scrollTo({ top, behavior: 'smooth' });
     document.getElementById('nav').classList.remove('open');
   });
 });
